@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Saídas de Estoque{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h2 class="mb-0 fw-bold">
+    <i class="bi bi-arrow-up-circle text-danger me-2"></i>Saídas de Estoque
+  </h2>
+  <a href="{{ url_for('saidas_new') }}" class="btn btn-danger">
+    <i class="bi bi-plus-circle me-1"></i>Nova Saída
+  </a>
+</div>
+
+<div class="card border-0 shadow-sm">
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th class="ps-3">#</th>
+            <th>Produto</th>
+            <th>SKU</th>
+            <th class="text-center">Qtd</th>
+            <th class="text-end">Preço Unit.</th>
+            <th class="text-end">Total</th>
+            <th>Motivo</th>
+            <th>Usuário</th>
+            <th>Data</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for s in saidas %}
+          <tr>
+            <td class="ps-3 text-muted small">{{ s.id }}</td>
+            <td class="fw-semibold">{{ s.produto }}</td>
+            <td class="small font-monospace text-muted">{{ s.sku }}</td>
+            <td class="text-center">
+              <span class="badge bg-danger">-{{ s.quantidade }}</span>
+            </td>
+            <td class="text-end small">R$ {{ "%.2f"|format(s.preco_unitario) }}</td>
+            <td class="text-end small fw-semibold">
+              R$ {{ "%.2f"|format(s.quantidade * s.preco_unitario) }}
+            </td>
+            <td>
+              <span class="badge bg-secondary-subtle text-secondary text-capitalize">
+                {{ s.motivo.replace('_', ' ') }}
+              </span>
+            </td>
+            <td class="small text-muted">{{ s.usuario }}</td>
+            <td class="small text-muted">{{ s.criado_em.strftime('%d/%m/%Y %H:%M') }}</td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="9" class="text-center py-5 text-muted">
+              <i class="bi bi-inbox fs-1"></i>
+              <p class="mt-2 mb-0">Nenhuma saída registrada.</p>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="card-footer bg-transparent border-0 text-muted small">
+    Exibindo as últimas {{ saidas | length }} saídas.
+  </div>
+</div>
+{% endblock %}

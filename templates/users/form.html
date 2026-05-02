@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Novo Usuário{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center gap-2 mb-4">
+  <a href="{{ url_for('usuarios_list') }}" class="btn btn-sm btn-outline-secondary">
+    <i class="bi bi-arrow-left"></i>
+  </a>
+  <h2 class="mb-0 fw-bold">
+    <i class="bi bi-person-plus text-primary me-2"></i>Novo Usuário
+  </h2>
+</div>
+
+<div class="card border-0 shadow-sm" style="max-width: 520px;">
+  <div class="card-body p-4">
+    <form method="POST" action="{{ url_for('usuarios_new') }}">
+      <div class="mb-3">
+        <label class="form-label fw-semibold">Nome <span class="text-danger">*</span></label>
+        <input type="text" name="nome" class="form-control"
+               value="{{ usuario.nome or '' }}" required maxlength="120" />
+      </div>
+      <div class="mb-3">
+        <label class="form-label fw-semibold">E-mail <span class="text-danger">*</span></label>
+        <input type="email" name="email" class="form-control"
+               value="{{ usuario.email or '' }}" required maxlength="180" />
+      </div>
+      <div class="mb-3">
+        <label class="form-label fw-semibold">Senha <span class="text-danger">*</span></label>
+        <input type="password" name="senha" class="form-control" required minlength="6" />
+      </div>
+      <div class="mb-4">
+        <label class="form-label fw-semibold">Nível de Acesso</label>
+        <select name="nivel_acesso" class="form-select">
+          <option value="operador">Operador</option>
+          <option value="admin">Administrador</option>
+        </select>
+      </div>
+      <div class="d-flex gap-2 justify-content-end">
+        <a href="{{ url_for('usuarios_list') }}" class="btn btn-outline-secondary">Cancelar</a>
+        <button type="submit" class="btn btn-primary px-4">
+          <i class="bi bi-check-circle me-1"></i>Criar Usuário
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

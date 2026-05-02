@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}Nova Saída{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center gap-2 mb-4">
+  <a href="{{ url_for('saidas_list') }}" class="btn btn-sm btn-outline-secondary">
+    <i class="bi bi-arrow-left"></i>
+  </a>
+  <h2 class="mb-0 fw-bold">
+    <i class="bi bi-arrow-up-circle text-danger me-2"></i>Registrar Saída
+  </h2>
+</div>
+
+<div class="card border-0 shadow-sm" style="max-width: 580px;">
+  <div class="card-body p-4">
+    <form method="POST" action="{{ url_for('saidas_new') }}">
+
+      <div class="mb-3">
+        <label class="form-label fw-semibold">Produto <span class="text-danger">*</span></label>
+        <select name="id_produto" class="form-select" required id="selectProduto">
+          <option value="">Selecione o produto...</option>
+          {% for p in produtos %}
+          <option value="{{ p.id }}" data-estoque="{{ p.quantidade_atual }}">
+            {{ p.nome }} (SKU: {{ p.sku }}) — Estoque: {{ p.quantidade_atual }}
+          </option>
+          {% endfor %}
+        </select>
+        <div class="form-text text-danger fw-semibold" id="estoqueWarning" style="display:none">
+          <i class="bi bi-exclamation-triangle me-1"></i>Estoque insuficiente para a quantidade informada.
+        </div>
+      </div>
+
+      <div class="row g-3">
+        <div class="col-md-4">
+          <label class="form-label fw-semibold">Quantidade <span class="text-danger">*</span></label>
+          <input type="number" name="quantidade" class="form-control" id="inputQtd"
+                 required min="1" value="1" />
+        </div>
+        <div class="col-md-4">
+          <label class="form-label fw-semibold">Preço Unitário (R$)</label>
+          <input type="number" name="preco_unitario" class="form-control"
+                 step="0.01" min="0" value="0.00" />
+        </div>
+        <div class="col-md-4">
+          <label class="form-label fw-semibold">Motivo</label>
+          <select name="motivo" class="form-select">
+            <option value="venda">Venda</option>
+            <option value="devolucao">Devolução</option>
+            <option value="perda">Perda</option>
+            <option value="consumo_interno">Consumo Interno</option>
+            <option value="outro">Outro</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="mb-4 mt-3">
+        <label class="form-label fw-semibold">Observação</label>
+        <textarea name="observacao" class="form-control" rows="2"
+                  placeholder="Detalhes adicionais..."></textarea>
+      </div>
+
+      <div class="d-flex gap-2 justify-content-end">
+        <a href="{{ url_for('saidas_list') }}" class="btn btn-outline-secondary">Cancelar</a>
+        <button type="submit" class="btn btn-danger px-4" id="btnSubmit">
+          <i class="bi bi-check-circle me-1"></i>Registrar Saída
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const selectProd = document.getElementById("selectProduto");
+  const inputQtd  = document.getElementById("inputQtd");
+  const warning   = document.getElementById("estoqueWarning");
+  const btn       = document.getElementById("btnSubmit");
+
+  function verificarEstoque() {
+    const opt = selectProd.options[selectProd.selectedIndex];
+    if (!opt.value) { warning.style.display = "none"; return; }
+    const disponivel = parseInt(opt.dataset.estoque, 10);
+    const solicitado = parseInt(inputQtd.value, 10);
+    if (solicitado > disponivel) {
+      warning.style.display = "block";
+      btn.disabled = true;
+    } else {
+      warning.style.display = "none";
+      btn.disabled = false;
+    }
+  }
+
+  selectProd.addEventListener("change", verificarEstoque);
+  inputQtd.addEventListener("input", verificarEstoque);
+</script>
+{% endblock %}

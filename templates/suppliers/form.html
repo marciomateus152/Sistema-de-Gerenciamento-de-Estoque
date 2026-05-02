@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}{% if fid %}Editar{% else %}Novo{% endif %} Fornecedor{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center gap-2 mb-4">
+  <a href="{{ url_for('fornecedores_list') }}" class="btn btn-sm btn-outline-secondary">
+    <i class="bi bi-arrow-left"></i>
+  </a>
+  <h2 class="mb-0 fw-bold">
+    <i class="bi bi-truck text-primary me-2"></i>
+    {% if fid %}Editar Fornecedor{% else %}Novo Fornecedor{% endif %}
+  </h2>
+</div>
+
+<div class="card border-0 shadow-sm" style="max-width: 640px;">
+  <div class="card-body p-4">
+    <form method="POST"
+          action="{{ url_for('fornecedores_edit', fid=fid) if fid else url_for('fornecedores_new') }}">
+      <div class="row g-3">
+        <div class="col-12">
+          <label class="form-label fw-semibold">Nome <span class="text-danger">*</span></label>
+          <input type="text" name="nome" class="form-control"
+                 value="{{ fornecedor.nome or '' }}" required maxlength="150" />
+        </div>
+        <div class="col-md-5">
+          <label class="form-label fw-semibold">CNPJ</label>
+          <input type="text" name="cnpj" class="form-control font-monospace"
+                 value="{{ fornecedor.cnpj or '' }}" maxlength="18"
+                 placeholder="00.000.000/0000-00" />
+        </div>
+        <div class="col-md-7">
+          <label class="form-label fw-semibold">E-mail</label>
+          <input type="email" name="email" class="form-control"
+                 value="{{ fornecedor.email or '' }}" maxlength="180" />
+        </div>
+        <div class="col-md-5">
+          <label class="form-label fw-semibold">Telefone</label>
+          <input type="text" name="telefone" class="form-control"
+                 value="{{ fornecedor.telefone or '' }}" maxlength="20" />
+        </div>
+        <div class="col-md-7">
+          <label class="form-label fw-semibold">Endereço</label>
+          <input type="text" name="endereco" class="form-control"
+                 value="{{ fornecedor.endereco or '' }}" maxlength="255" />
+        </div>
+      </div>
+      <hr class="my-4" />
+      <div class="d-flex gap-2 justify-content-end">
+        <a href="{{ url_for('fornecedores_list') }}" class="btn btn-outline-secondary">Cancelar</a>
+        <button type="submit" class="btn btn-primary px-4">
+          <i class="bi bi-check-circle me-1"></i>Salvar
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

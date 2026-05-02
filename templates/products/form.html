@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}{% if pid %}Editar{% else %}Novo{% endif %} Produto{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center gap-2 mb-4">
+  <a href="{{ url_for('produtos_list') }}" class="btn btn-sm btn-outline-secondary">
+    <i class="bi bi-arrow-left"></i>
+  </a>
+  <h2 class="mb-0 fw-bold">
+    <i class="bi bi-box-seam text-primary me-2"></i>
+    {% if pid %}Editar Produto{% else %}Novo Produto{% endif %}
+  </h2>
+</div>
+
+<div class="card border-0 shadow-sm" style="max-width: 760px;">
+  <div class="card-body p-4">
+    <form method="POST"
+          action="{{ url_for('produtos_edit', pid=pid) if pid else url_for('produtos_new') }}"
+          novalidate>
+
+      <div class="row g-3">
+        <!-- Nome -->
+        <div class="col-md-8">
+          <label class="form-label fw-semibold">Nome <span class="text-danger">*</span></label>
+          <input type="text" name="nome" class="form-control"
+                 value="{{ produto.nome or '' }}" required maxlength="200" />
+        </div>
+
+        <!-- SKU -->
+        <div class="col-md-4">
+          <label class="form-label fw-semibold">SKU <span class="text-danger">*</span></label>
+          <input type="text" name="sku" class="form-control font-monospace"
+                 value="{{ produto.sku or '' }}" required maxlength="60"
+                 placeholder="Ex: PROD-001" />
+        </div>
+
+        <!-- Categoria -->
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Categoria <span class="text-danger">*</span></label>
+          <select name="id_categoria" class="form-select" required>
+            <option value="">Selecione...</option>
+            {% for c in categorias %}
+            <option value="{{ c.id }}"
+              {% if produto.id_categoria == c.id %}selected{% endif %}>
+              {{ c.nome }}
+            </option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <!-- Fornecedor -->
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Fornecedor</label>
+          <select name="id_fornecedor" class="form-select">
+            <option value="">Nenhum</option>
+            {% for f in fornecedores %}
+            <option value="{{ f.id }}"
+              {% if produto.id_fornecedor == f.id %}selected{% endif %}>
+              {{ f.nome }}
+            </option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <!-- Preços -->
+        <div class="col-md-3">
+          <label class="form-label fw-semibold">Preço de Custo (R$)</label>
+          <input type="number" name="preco_custo" class="form-control"
+                 value="{{ produto.preco_custo or '0.00' }}"
+                 step="0.01" min="0" />
+        </div>
+        <div class="col-md-3">
+          <label class="form-label fw-semibold">Preço de Venda (R$)</label>
+          <input type="number" name="preco_venda" class="form-control"
+                 value="{{ produto.preco_venda or '0.00' }}"
+                 step="0.01" min="0" />
+        </div>
+
+        <!-- Quantidades -->
+        <div class="col-md-3">
+          <label class="form-label fw-semibold">
+            Qtd Atual {% if pid %}<span class="text-muted small">(use movimentações)</span>{% endif %}
+          </label>
+          <input type="number" name="quantidade_atual" class="form-control"
+                 value="{{ produto.quantidade_atual or 0 }}"
+                 min="0" {% if pid %}readonly{% endif %} />
+        </div>
+        <div class="col-md-3">
+          <label class="form-label fw-semibold">Qtd Mínima</label>
+          <input type="number" name="quantidade_minima" class="form-control"
+                 value="{{ produto.quantidade_minima or 0 }}" min="0" />
+        </div>
+
+        <!-- Descrição -->
+        <div class="col-12">
+          <label class="form-label fw-semibold">Descrição</label>
+          <textarea name="descricao" class="form-control" rows="3"
+                    maxlength="1000">{{ produto.descricao or '' }}</textarea>
+        </div>
+      </div>
+
+      <hr class="my-4" />
+
+      <div class="d-flex gap-2 justify-content-end">
+        <a href="{{ url_for('produtos_list') }}" class="btn btn-outline-secondary">Cancelar</a>
+        <button type="submit" class="btn btn-primary px-4">
+          <i class="bi bi-check-circle me-1"></i>Salvar
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

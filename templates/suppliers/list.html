@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Fornecedores{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h2 class="mb-0 fw-bold"><i class="bi bi-truck text-primary me-2"></i>Fornecedores</h2>
+  <a href="{{ url_for('fornecedores_new') }}" class="btn btn-primary">
+    <i class="bi bi-plus-circle me-1"></i>Novo Fornecedor
+  </a>
+</div>
+
+<div class="card border-0 shadow-sm">
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th class="ps-3">Nome</th>
+            <th>CNPJ</th>
+            <th>E-mail</th>
+            <th>Telefone</th>
+            <th class="text-center">Produtos</th>
+            <th class="text-center">Status</th>
+            <th class="text-center pe-3">Ações</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for f in fornecedores %}
+          <tr class="{% if not f.ativo %}table-secondary text-muted{% endif %}">
+            <td class="ps-3 fw-semibold">{{ f.nome }}</td>
+            <td class="small font-monospace">{{ f.cnpj or '—' }}</td>
+            <td class="small">{{ f.email or '—' }}</td>
+            <td class="small">{{ f.telefone or '—' }}</td>
+            <td class="text-center">
+              <span class="badge bg-primary-subtle text-primary">{{ f.total_produtos }}</span>
+            </td>
+            <td class="text-center">
+              {% if f.ativo %}
+                <span class="badge bg-success-subtle text-success">Ativo</span>
+              {% else %}
+                <span class="badge bg-secondary-subtle text-secondary">Inativo</span>
+              {% endif %}
+            </td>
+            <td class="text-center pe-3">
+              <div class="d-flex justify-content-center gap-1">
+                <a href="{{ url_for('fornecedores_edit', fid=f.id) }}"
+                   class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></a>
+                <form method="POST" action="{{ url_for('fornecedores_delete', fid=f.id) }}"
+                      data-confirm="Desativar fornecedor '{{ f.nome }}'?">
+                  <button type="submit" class="btn btn-sm btn-outline-danger">
+                    <i class="bi bi-trash"></i>
+                  </button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="7" class="text-center py-4 text-muted">Nenhum fornecedor cadastrado.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
